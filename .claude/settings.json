@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/**)",
+      "Bash(cmd /c \"dir \"\"C:\\\\Users\\\\Carlos Pinco\\\\Pictures\"\" /b\")",
+      "Bash(powershell -Command:*)",
+      "Bash(cmd /c \"cd /d \"\"C:\\\\Users\\\\Carlos Pinco\\\\Pictures\\\\AVICOLA\\\\FROTNEND-NUTRINOR\"\" && npx tsc --noEmit 2>&1\")",
+      "Bash(node -e:*)",
+      "Bash(cmd /c \"mkdir C:\\\\Temp\\\\dbquery 2>nul\")",
+      "Bash(dotnet new:*)",
+      "Bash(cmd.exe /c \"dir \"\"C:\\\\Users\\\\Carlos Pinco\\\\Pictures\\\\AVICOLA\\\\BACKEND_NUTRINOR\\\\NutriNor.Inventario\\\\Producto_\\\\Web\\\\Dominio\\\\Entidad\"\"\")"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\Carlos Pinco\\Pictures\\AVICOLA\\BACKEND_NUTRINOR\\NutriNor.Compras\\CreditoCompra_\\Web\\Infraestructura\\Persistencia",
+      "C:\\Users\\Carlos Pinco\\Pictures\\AVICOLA\\BACKEND_NUTRINOR\\NutriNor.Ventas\\Venta_\\Web\\Infraestructura\\Persistencia",
+      "C:\\Users\\Carlos Pinco\\Pictures\\AVICOLA\\BACKEND_NUTRINOR\\NutriNor.Inventario\\Producto_\\Web\\Dominio\\Entidad"
+    ]
+  }
+}
