@@ -4,6 +4,7 @@ import {
   TableHead, TableRow, Typography, Alert, Chip,
 } from '@mui/material'
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import PaginacionTabla from '../../../shared/components/PaginacionTabla'
@@ -51,6 +52,22 @@ export default function KardexList() {
       <PageHeader
         titulo="Kardex"
         subtitulo="Historial de movimientos de inventario por producto"
+        accionExtra={(
+          <BotonExcel
+            nombre="Kardex"
+            filas={(p) => getKardex({ ...p, busqueda })}
+            columnas={[
+              { titulo: 'Fecha', valor: (x) => x.fechaHora, tipo: 'fechaHora' },
+              { titulo: 'Tipo', valor: (x) => x.tipoMovimiento === 'E' ? 'Entrada' : 'Salida' },
+              { titulo: 'Producto', valor: (x) => nombreProducto(x.idProducto) },
+              { titulo: 'Almacén', valor: (x) => nombreAlmacen(x.idAlmacen) },
+              { titulo: 'Cantidad', valor: (x) => x.cantidad },
+              { titulo: 'P. compra', valor: (x) => x.precioCompra, tipo: 'dinero' },
+              { titulo: 'Saldo', valor: (x) => x.saldo },
+              { titulo: 'Descripción', valor: (x) => x.descripcion || x.origen },
+            ]}
+          />
+        )}
       />
 
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}

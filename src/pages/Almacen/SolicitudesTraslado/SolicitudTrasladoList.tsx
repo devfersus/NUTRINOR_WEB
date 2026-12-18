@@ -13,6 +13,8 @@ import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
+import BotonImportarExcel from '../../../shared/components/BotonImportarExcel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import PaginacionTabla from '../../../shared/components/PaginacionTabla'
@@ -31,6 +33,7 @@ import type { RespuestaPaginada } from '../../../shared/types/pagination'
 import { mensajeError } from '../../../shared/api/errores'
 import { hoyISO, parseFecha } from '../../../shared/utils/fechas'
 import { useNombres } from '../../../shared/hooks/useNombres'
+import { importarSolicitudesTraslado } from '../importaciones'
 
 const estadoColor: Record<string, 'default' | 'warning' | 'success' | 'error' | 'info'> = {
   PENDIENTE: 'warning',
@@ -221,6 +224,19 @@ export default function SolicitudTrasladoList() {
       <PageHeader
         titulo="Solicitudes de Traslado"
         subtitulo="Transferencias de productos entre almacenes"
+        accionExtra={(
+          <BotonExcel
+            nombre="Solicitudes de traslado"
+            filas={(p) => getSolicitudesTraslado({ ...p, busqueda })}
+            columnas={[
+              { titulo: 'ID', valor: (x) => x.id },
+              { titulo: 'Almacén origen', valor: (x) => getNombreAlmacen(x.idAlmacenOrigen) },
+              { titulo: 'Almacén destino', valor: (x) => getNombreAlmacen(x.idAlmacenDestino) },
+              { titulo: 'Fecha solicitud', valor: (x) => x.fechaSolicitud, tipo: 'fecha' },
+              { titulo: 'Estado', valor: (x) => x.estado },
+            ]}
+          />
+        )}
       />
 
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
@@ -234,6 +250,7 @@ export default function SolicitudTrasladoList() {
               onBuscar={(t) => { setBusqueda(t); setPagina(1) }}
             />
           </Box>
+          <BotonImportarExcel {...importarSolicitudesTraslado} onCargado={() => { void cargar() }} />
           <Button variant="contained" startIcon={<AddIcon />} onClick={abrirNueva}>
             Nueva solicitud
           </Button>

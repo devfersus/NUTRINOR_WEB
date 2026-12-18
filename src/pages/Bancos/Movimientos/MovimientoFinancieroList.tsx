@@ -8,6 +8,7 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward'
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import PaginacionTabla from '../../../shared/components/PaginacionTabla'
@@ -58,6 +59,18 @@ export default function MovimientoFinancieroList() {
       <PageHeader
         titulo="Movimientos Financieros"
         subtitulo="Ingresos y egresos de cuentas financieras"
+        accionExtra={(
+          <BotonExcel
+            nombre="Movimientos financieros"
+            filas={(p) => getMovimientosFinancieros({ ...p, busqueda })}
+            columnas={[
+              { titulo: 'Fecha', valor: (x) => x.fecha, tipo: 'fecha' },
+              { titulo: 'Tipo', valor: (x) => x.esIngreso ? 'Ingreso' : 'Egreso' },
+              { titulo: 'Glosa', valor: (x) => x.glosa },
+              { titulo: 'Monto', valor: (x) => x.esIngreso ? x.monto : -x.monto, tipo: 'dinero' },
+            ]}
+          />
+        )}
       />
 
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}

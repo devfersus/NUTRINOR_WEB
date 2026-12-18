@@ -10,6 +10,8 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import RestoreIcon from '@mui/icons-material/RestoreFromTrash'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
+import { textoActivo } from '../../../shared/utils/excel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import EstadoChip from '../../../shared/components/EstadoChip'
@@ -145,6 +147,19 @@ export default function ProveedorList() {
       <PageHeader
         titulo="Proveedores"
         subtitulo="Gestión de proveedores del negocio"
+        accionExtra={(
+          <BotonExcel
+            nombre="Proveedores"
+            filas={(p) => getProveedores({ ...p, busqueda })}
+            columnas={[
+              { titulo: 'Razón social', valor: (x) => x.razonSocial },
+              { titulo: 'Documento', valor: (x) => x.numeroDocumento },
+              { titulo: 'Teléfono', valor: (x) => x.telefono },
+              { titulo: 'Correo', valor: (x) => x.correo },
+              { titulo: 'Estado', valor: (x) => textoActivo(x.activo) },
+            ]}
+          />
+        )}
         labelBoton="Nuevo proveedor"
         onAgregar={() => abrirForm(null)}
       />

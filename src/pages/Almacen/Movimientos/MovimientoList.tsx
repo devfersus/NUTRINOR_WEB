@@ -12,6 +12,8 @@ import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
+import BotonImportarExcel from '../../../shared/components/BotonImportarExcel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import PaginacionTabla from '../../../shared/components/PaginacionTabla'
@@ -31,6 +33,7 @@ import type { RespuestaPaginada } from '../../../shared/types/pagination'
 import { mensajeError } from '../../../shared/api/errores'
 import { fechaHoraLocalISO, hoyISO, parseFecha } from '../../../shared/utils/fechas'
 import { useNombres } from '../../../shared/hooks/useNombres'
+import { importarMovimientos } from '../importaciones'
 
 const estadoColor: Record<string, 'default' | 'warning' | 'success' | 'error'> = {
   PENDIENTE: 'warning',
@@ -256,6 +259,21 @@ export default function MovimientoList() {
       <PageHeader
         titulo="Movimientos de Almacén"
         subtitulo="Entradas, salidas y traslados de inventario"
+        accionExtra={(
+          <BotonExcel
+            nombre="Movimientos de almacén"
+            filas={(p) => getMovimientos({ ...p, busqueda })}
+            columnas={[
+              { titulo: 'N° documento', valor: (x) => x.numeroDocumento ?? `#${x.id}` },
+              { titulo: 'Fecha', valor: (x) => x.fecha, tipo: 'fecha' },
+              { titulo: 'Tipo operación', valor: (x) => getNombreTipoOp(x.idTipoOperacion) },
+              { titulo: 'Motivo', valor: (x) => x.idMotivoMovimiento && getNombreMotivo(x.idMotivoMovimiento) },
+              { titulo: 'Almacén origen', valor: (x) => x.idAlmacenOrigen && getNombreAlmacen(x.idAlmacenOrigen) },
+              { titulo: 'Almacén destino', valor: (x) => x.idAlmacenDestino && getNombreAlmacen(x.idAlmacenDestino) },
+              { titulo: 'Estado', valor: (x) => x.estado },
+            ]}
+          />
+        )}
       />
 
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
@@ -269,6 +287,7 @@ export default function MovimientoList() {
               onBuscar={(t) => { setBusqueda(t); setPagina(1) }}
             />
           </Box>
+          <BotonImportarExcel {...importarMovimientos} onCargado={() => { void cargar() }} />
           <Button variant="contained" startIcon={<AddIcon />} onClick={abrirNuevo}>
             Nuevo movimiento
           </Button>

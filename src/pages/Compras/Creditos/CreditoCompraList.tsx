@@ -8,6 +8,7 @@ import {
 import DeleteIcon from '@mui/icons-material/Delete'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import PaginacionTabla from '../../../shared/components/PaginacionTabla'
@@ -92,6 +93,23 @@ export default function CreditoCompraList() {
       <PageHeader
         titulo="Créditos de compra"
         subtitulo="Gestión de letras y créditos a proveedores"
+        accionExtra={(
+          <BotonExcel
+            nombre="Créditos de compra"
+            filas={(p) => getCreditos({ ...p, busqueda, ...(estadoFiltro ? { estado: estadoFiltro } : {}) })}
+            columnas={[
+              { titulo: 'Asignado a', valor: (x) => x.asignarA === 'PROVEEDOR' ? nombreProveedor(x.idProveedor) : `Entidad Fin. #${x.idEntidadFinanciera}` },
+              { titulo: 'Fecha emisión', valor: (x) => x.fechaEmision, tipo: 'fecha' },
+              { titulo: 'Modo pago', valor: (x) => x.modoPago },
+              { titulo: 'Tipo letra', valor: (x) => x.tipoLetra },
+              { titulo: 'N° letras', valor: (x) => x.numeroLetras },
+              { titulo: 'Monto', valor: (x) => x.monto, tipo: 'dinero' },
+              { titulo: 'Pagado', valor: (x) => x.montoPagado, tipo: 'dinero' },
+              { titulo: 'Saldo', valor: (x) => x.monto - x.montoPagado, tipo: 'dinero' },
+              { titulo: 'Estado', valor: (x) => x.estado },
+            ]}
+          />
+        )}
         labelBoton="Nuevo crédito"
         onAgregar={() => navigate('/compras/creditos/nueva')}
       />

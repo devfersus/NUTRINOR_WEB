@@ -9,6 +9,8 @@ import EditIcon from '@mui/icons-material/Edit'
 import AddIcon from '@mui/icons-material/Add'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
+import { textoActivo } from '../../../shared/utils/excel'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import EstadoChip from '../../../shared/components/EstadoChip'
 
@@ -96,6 +98,17 @@ export default function CategoriaClienteList() {
       <PageHeader
         titulo="Categorías de Cliente"
         subtitulo="Gestión de categorías y subcategorías para clasificar clientes"
+        accionExtra={(
+          <BotonExcel
+            nombre="Categorías de cliente"
+            filas={items}
+            columnas={[
+              { titulo: 'Nombre', valor: (x) => x.nombre },
+              { titulo: 'Categoría padre', valor: (x) => getNombrePadre(x.idPadre) },
+              { titulo: 'Estado', valor: (x) => textoActivo(x.activo) },
+            ]}
+          />
+        )}
         labelBoton="Nueva categoría"
         onAgregar={abrirNuevo}
       />

@@ -8,6 +8,9 @@ import {
 import EditIcon from '@mui/icons-material/Edit'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
+import BotonImportarExcel from '../../../shared/components/BotonImportarExcel'
+import { textoActivo } from '../../../shared/utils/excel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import EstadoChip from '../../../shared/components/EstadoChip'
@@ -15,6 +18,7 @@ import EstadoChip from '../../../shared/components/EstadoChip'
 import { getCategorias, registrarCategoria, actualizarCategoria } from '../api/inventarioApi'
 import type { CategoriaDTO } from '../interface/IInventario'
 import { mensajeError } from '../../../shared/api/errores'
+import { importarCategorias } from '../importaciones'
 
 export default function CategoriaList() {
   const [items, setItems] = useState<CategoriaDTO[]>([])
@@ -74,6 +78,17 @@ export default function CategoriaList() {
       <PageHeader
         titulo="Categorías de productos"
         subtitulo="Clasificación de productos e insumos"
+        accionExtra={(<>
+          <BotonImportarExcel {...importarCategorias} onCargado={() => void cargar()} />
+          <BotonExcel
+            nombre="Categorías de productos"
+            filas={filtrados}
+            columnas={[
+              { titulo: 'Descripción', valor: (x) => x.descripcion },
+              { titulo: 'Estado', valor: (x) => textoActivo(x.activo) },
+            ]}
+          />
+        </>)}
         labelBoton="Nueva categoría"
         onAgregar={() => { setEditId(null); setDescripcion(''); setFormOpen(true) }}
       />

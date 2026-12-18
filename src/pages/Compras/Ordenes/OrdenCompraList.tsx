@@ -7,6 +7,7 @@ import {
 import DeleteIcon from '@mui/icons-material/Delete'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import PaginacionTabla from '../../../shared/components/PaginacionTabla'
@@ -80,6 +81,19 @@ export default function OrdenCompraList() {
       <PageHeader
         titulo="Órdenes de compra"
         subtitulo="Seguimiento de órdenes a proveedores"
+        accionExtra={(
+          <BotonExcel
+            nombre="Órdenes de compra"
+            filas={(p) => getOrdenes({ ...p, busqueda })}
+            columnas={[
+              { titulo: 'N° comprobante', valor: (x) => x.numeroComprobante ?? `${x.serie}-${String(x.correlativo).padStart(8, '0')}` },
+              { titulo: 'Fecha', valor: (x) => x.fechaOrden, tipo: 'fecha' },
+              { titulo: 'Proveedor', valor: (x) => nombreProveedor(x.idProveedor) },
+              { titulo: 'Total', valor: (x) => x.total, tipo: 'dinero' },
+              { titulo: 'Estado', valor: (x) => x.estado },
+            ]}
+          />
+        )}
         labelBoton="Nueva orden"
         onAgregar={() => navigate('/compras/ordenes/nueva')}
       />

@@ -30,9 +30,11 @@ import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined'
 import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined'
 import LabelOutlinedIcon from '@mui/icons-material/LabelOutlined'
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline'
+import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined'
 
 import { useNavigate, useLocation, Outlet } from 'react-router-dom'
 import { logoutAction } from '../Auth/api/authApi'
+import { nombreSesion, puedeVer } from '../../shared/utils/permisos'
 
 const DRAWER_WIDTH = 260
 
@@ -127,7 +129,22 @@ const navItems: NavItem[] = [
       { id: 'formulas', label: 'Fórmulas balanceado', icon: <ListAltOutlinedIcon />, path: '/produccion/formulas' },
     ],
   },
+  {
+    id: 'reportes',
+    label: 'Reportes',
+    icon: <AssessmentOutlinedIcon />,
+    children: [
+      { id: 'reportes-ventas', label: 'Ventas y ganancias', icon: <AssessmentOutlinedIcon />, path: '/reportes' },
+    ],
+  },
 ]
+
+/** Menú con solo las pantallas que el perfil puede ver (sin grupos vacíos). */
+function menuPermitido() {
+  return navItems
+    .map((g) => ({ ...g, children: g.children?.filter((c) => !!c.path && puedeVer(c.path)) }))
+    .filter((g) => g.children?.length)
+}
 
 /** Ruta igual o subruta (evita que /ventas marque también /ventas-algo). */
 function coincide(pathname: string, path?: string) {
@@ -258,7 +275,7 @@ export default function NutrinorLayout() {
       {/* Navegación */}
       <Box flex={1} overflow="auto" py={1}>
         <List disablePadding>
-          {navItems.map((item) => (
+          {menuPermitido().map((item) => (
             <NavGroup key={item.id} item={item} />
           ))}
         </List>
@@ -314,6 +331,7 @@ export default function NutrinorLayout() {
 
             <Box flex={1} />
 
+            <Typography variant="body2" color="text.secondary">{nombreSesion()}</Typography>
             <Tooltip title="Opciones de usuario">
               <IconButton onClick={(e) => setAnchorEl(e.currentTarget)} size="small">
                 <Avatar sx={{ width: 32, height: 32, bgcolor: 'primary.main', fontSize: 14 }}>U</Avatar>

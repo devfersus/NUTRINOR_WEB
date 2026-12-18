@@ -8,6 +8,7 @@ import {
 import DeleteIcon from '@mui/icons-material/Delete'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import PaginacionTabla from '../../../shared/components/PaginacionTabla'
@@ -94,6 +95,23 @@ export default function VentaList() {
       <PageHeader
         titulo="Ventas"
         subtitulo="Registro y seguimiento de ventas"
+        accionExtra={(
+          <BotonExcel
+            nombre="Ventas"
+            filas={(p) => getVentas({ ...p, busqueda, ...(estadoFiltro ? { estado: estadoFiltro } : {}) })}
+            columnas={[
+              { titulo: 'N° comprobante', valor: (x) => x.numeroComprobante },
+              { titulo: 'Fecha', valor: (x) => x.fechaEmision, tipo: 'fecha' },
+              { titulo: 'Cliente', valor: (x) => x.nombreCliente },
+              { titulo: 'Documento', valor: (x) => x.documentoCliente },
+              { titulo: 'Tipo', valor: (x) => x.nombreTipoComprobante },
+              { titulo: 'Condición', valor: (x) => x.esCredito ? 'Crédito' : 'Contado' },
+              { titulo: 'Total', valor: (x) => x.total, tipo: 'dinero' },
+              { titulo: 'Saldo', valor: (x) => x.saldoPendiente, tipo: 'dinero' },
+              { titulo: 'Estado', valor: (x) => x.estado },
+            ]}
+          />
+        )}
         labelBoton="Nueva venta"
         onAgregar={() => navigate('/ventas/nueva')}
       />

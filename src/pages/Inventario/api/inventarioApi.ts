@@ -1,4 +1,5 @@
 import { inventarioApi } from '../../../shared/api/nutrinorApi'
+import type { FilaImportada, ResultadoImportacion } from '../../../shared/components/BotonImportarExcel'
 import type { RespuestaPaginada, FiltroPaginado } from '../../../shared/types/pagination'
 import type {
   ProductoListadoDTO, ProductoDetalleDTO, RegistrarProductoDTO,
@@ -35,6 +36,14 @@ export const getProductosActivos = async (): Promise<ProductoListadoDTO[]> => {
   const res = await inventarioApi.get<ProductoListadoDTO[]>('/productos/activos')
   return res.data
 }
+
+// ─── CARGA DESDE EXCEL ───────────────────────────────────────
+/** Función que envía las filas de un Excel al recurso indicado (ver importaciones.ts). */
+export const importarInventario = (recurso: string) =>
+  async (filas: FilaImportada[], soloValidar: boolean): Promise<ResultadoImportacion> => {
+    const res = await inventarioApi.post<ResultadoImportacion>(`${recurso}/importar`, { filas, soloValidar })
+    return res.data
+  }
 
 // ─── KARDEX ──────────────────────────────────────────────────
 export const getKardex = async (filtro?: FiltroPaginado): Promise<RespuestaPaginada<KardexListadoDTO>> => {
@@ -79,6 +88,11 @@ export const actualizarAlmacen = async (id: number, datos: { nombre: string; ubi
 
 export const getUnidadesMedida = async (todos = false): Promise<UnidadMedidaDTO[]> => {
   const res = await inventarioApi.get<UnidadMedidaDTO[]>('/catalogos/unidades-medida', { params: todos ? { todos } : undefined })
+  return res.data
+}
+
+export const getUnidadesSunat = async (): Promise<{ id: string; descripcion: string }[]> => {
+  const res = await inventarioApi.get<{ id: string; descripcion: string }[]>('/catalogos/unidades-sunat')
   return res.data
 }
 

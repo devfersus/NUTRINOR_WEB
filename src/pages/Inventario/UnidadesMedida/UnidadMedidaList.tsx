@@ -8,12 +8,16 @@ import {
 import EditIcon from '@mui/icons-material/Edit'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
+import BotonImportarExcel from '../../../shared/components/BotonImportarExcel'
+import { textoActivo } from '../../../shared/utils/excel'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import EstadoChip from '../../../shared/components/EstadoChip'
 
 import { getUnidadesMedida, registrarUnidadMedida, actualizarUnidadMedida } from '../api/inventarioApi'
 import type { UnidadMedidaDTO } from '../interface/IInventario'
 import { mensajeError } from '../../../shared/api/errores'
+import { importarUnidades } from '../importaciones'
 
 interface FormState {
   nombre: string
@@ -99,6 +103,19 @@ export default function UnidadMedidaList() {
       <PageHeader
         titulo="Unidades de Medida"
         subtitulo="Gestión de unidades de medida para productos"
+        accionExtra={(<>
+          <BotonImportarExcel {...importarUnidades} onCargado={() => void cargar()} />
+          <BotonExcel
+            nombre="Unidades de medida"
+            filas={items}
+            columnas={[
+              { titulo: 'Nombre', valor: (x) => x.nombre },
+              { titulo: 'Abreviatura', valor: (x) => x.abreviatura },
+              { titulo: 'Código SUNAT', valor: (x) => x.idUnidadSunat },
+              { titulo: 'Estado', valor: (x) => textoActivo(x.activo) },
+            ]}
+          />
+        </>)}
         labelBoton="Nueva unidad"
         onAgregar={abrirNuevo}
       />

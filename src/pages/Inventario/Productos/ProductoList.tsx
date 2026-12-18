@@ -10,6 +10,9 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import RestoreIcon from '@mui/icons-material/RestoreFromTrash'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
+import BotonImportarExcel from '../../../shared/components/BotonImportarExcel'
+import { textoActivo } from '../../../shared/utils/excel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import EstadoChip from '../../../shared/components/EstadoChip'
@@ -22,7 +25,9 @@ import {
 } from '../api/inventarioApi'
 import type { ProductoListadoDTO, RegistrarProductoDTO, CategoriaDTO, UnidadMedidaDTO } from '../interface/IInventario'
 import type { RespuestaPaginada } from '../../../shared/types/pagination'
+import { importarProductos } from '../importaciones'
 import { mensajeError } from '../../../shared/api/errores'
+import { invalidarNombres } from '../../../shared/hooks/useNombres'
 
 const INICIAL: RegistrarProductoDTO = {
   descripcion: '',
@@ -195,6 +200,22 @@ export default function ProductoList() {
       <PageHeader
         titulo="Productos"
         subtitulo="Catálogo de productos e insumos"
+        accionExtra={(<>
+          <BotonImportarExcel {...importarProductos} onCargado={() => { invalidarNombres('productos'); void cargar() }} />
+          <BotonExcel
+            nombre="Productos"
+            filas={(p) => getProductos({ ...p, busqueda })}
+            columnas={[
+              { titulo: 'Código interno', valor: (x) => x.codigoInterno },
+              { titulo: 'Código de barras', valor: (x) => x.codigoBarra },
+              { titulo: 'Descripción', valor: (x) => x.descripcion },
+              { titulo: 'Precio venta', valor: (x) => x.precioVenta, tipo: 'dinero' },
+              { titulo: 'Precio compra', valor: (x) => x.precioCompra, tipo: 'dinero' },
+              { titulo: 'Costo promedio', valor: (x) => x.costoPromedio, tipo: 'dinero' },
+              { titulo: 'Estado', valor: (x) => textoActivo(x.activo) },
+            ]}
+          />
+        </>)}
         labelBoton="Nuevo producto"
         onAgregar={() => abrirForm(null)}
       />

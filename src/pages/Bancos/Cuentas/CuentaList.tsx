@@ -7,6 +7,8 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import BlockIcon from '@mui/icons-material/Block'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
+import { textoActivo } from '../../../shared/utils/excel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import PaginacionTabla from '../../../shared/components/PaginacionTabla'
@@ -55,6 +57,18 @@ export default function CuentaList() {
       <PageHeader
         titulo="Cuentas Financieras"
         subtitulo="Efectivo, cuentas bancarias y billeteras digitales"
+        accionExtra={(
+          <BotonExcel
+            nombre="Cuentas financieras"
+            filas={(p) => getCuentas({ ...p, busqueda })}
+            columnas={[
+              { titulo: 'Nombre', valor: (x) => x.nombre },
+              { titulo: 'N° cuenta', valor: (x) => x.numeroCuenta },
+              { titulo: 'Saldo actual', valor: (x) => x.saldoActual, tipo: 'dinero' },
+              { titulo: 'Estado', valor: (x) => textoActivo(x.activo) },
+            ]}
+          />
+        )}
         labelBoton="Nueva cuenta"
         onAgregar={handleNueva}
       />

@@ -1,4 +1,5 @@
 import { almacenApi } from '../../../shared/api/nutrinorApi'
+import type { FilaImportada, ResultadoImportacion } from '../../../shared/components/BotonImportarExcel'
 import type { RespuestaPaginada, FiltroPaginado } from '../../../shared/types/pagination'
 
 // ── Catálogos ────────────────────────────────────────────────────────────────
@@ -195,6 +196,13 @@ export const getMotivos = async (idTipoOperacion?: number): Promise<MotivoMovimi
   })
   return res.data
 }
+
+/** Crea registros desde las filas de un Excel. Con soloValidar devuelve la vista previa sin guardar. */
+export const importarAlmacen = (recurso: string) =>
+  async (filas: FilaImportada[], soloValidar: boolean): Promise<ResultadoImportacion> => {
+    const res = await almacenApi.post<ResultadoImportacion>(`${recurso}/importar`, { filas, soloValidar })
+    return res.data
+  }
 
 // Movimientos
 export const getMovimientos = async (filtro?: FiltroPaginado): Promise<RespuestaPaginada<MovimientoListadoDTO>> => {

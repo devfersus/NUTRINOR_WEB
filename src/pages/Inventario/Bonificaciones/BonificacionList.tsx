@@ -10,6 +10,9 @@ import ToggleOnIcon from '@mui/icons-material/ToggleOn'
 import ToggleOffIcon from '@mui/icons-material/ToggleOff'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
+import BotonImportarExcel from '../../../shared/components/BotonImportarExcel'
+import { textoActivo } from '../../../shared/utils/excel'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import EstadoChip from '../../../shared/components/EstadoChip'
 import PaginacionTabla from '../../../shared/components/PaginacionTabla'
@@ -25,6 +28,7 @@ import type {
 } from '../interface/IInventario'
 import type { RespuestaPaginada } from '../../../shared/types/pagination'
 import { mensajeError } from '../../../shared/api/errores'
+import { importarBonificaciones } from '../importaciones'
 import { fechaISO, hoyISO } from '../../../shared/utils/fechas'
 
 const hoy = hoyISO()
@@ -233,6 +237,24 @@ export default function BonificacionList() {
       <PageHeader
         titulo="Bonificaciones"
         subtitulo="Gestión de bonificaciones por producto o descuento monetario"
+        accionExtra={(<>
+          <BotonImportarExcel {...importarBonificaciones} onCargado={() => void cargar()} />
+          <BotonExcel
+            nombre="Bonificaciones"
+            filas={(p) => getBonificaciones({ ...p, busqueda })}
+            columnas={[
+              { titulo: 'Nombre', valor: (x) => x.nombre },
+              { titulo: 'Tipo', valor: (x) => labelTipoBon(x.tipoBonificacion) },
+              { titulo: 'Cantidad mínima', valor: (x) => x.cantidadMinima },
+              { titulo: 'Desde', valor: (x) => x.fechaDesde, tipo: 'fecha' },
+              { titulo: 'Hasta', valor: (x) => x.fechaHasta, tipo: 'fecha' },
+              { titulo: 'Aplica a', valor: (x) => labelAplica(x.aplicarA) },
+              { titulo: 'Veces usado', valor: (x) => x.vecesUsado },
+              { titulo: 'Límite de uso', valor: (x) => x.limiteUso },
+              { titulo: 'Estado', valor: (x) => textoActivo(x.activo) },
+            ]}
+          />
+        </>)}
         labelBoton="Nueva bonificación"
         onAgregar={abrirNuevo}
       />

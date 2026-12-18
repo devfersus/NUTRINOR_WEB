@@ -8,6 +8,8 @@ import {
 import EditIcon from '@mui/icons-material/Edit'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
+import { textoActivo } from '../../../shared/utils/excel'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import EstadoChip from '../../../shared/components/EstadoChip'
 
@@ -82,6 +84,16 @@ export default function RolList() {
       <PageHeader
         titulo="Roles de Empleado"
         subtitulo="Gestión de roles para clasificar empleados"
+        accionExtra={(
+          <BotonExcel
+            nombre="Roles de empleado"
+            filas={items}
+            columnas={[
+              { titulo: 'Nombre', valor: (x) => x.nombre },
+              { titulo: 'Estado', valor: (x) => textoActivo(x.activo) },
+            ]}
+          />
+        )}
         labelBoton="Nuevo rol"
         onAgregar={abrirNuevo}
       />

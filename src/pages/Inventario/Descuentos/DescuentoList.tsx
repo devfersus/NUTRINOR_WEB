@@ -10,6 +10,9 @@ import ToggleOnIcon from '@mui/icons-material/ToggleOn'
 import ToggleOffIcon from '@mui/icons-material/ToggleOff'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
+import BotonImportarExcel from '../../../shared/components/BotonImportarExcel'
+import { textoActivo } from '../../../shared/utils/excel'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import EstadoChip from '../../../shared/components/EstadoChip'
 import PaginacionTabla from '../../../shared/components/PaginacionTabla'
@@ -24,6 +27,7 @@ import type {
 } from '../interface/IInventario'
 import type { RespuestaPaginada } from '../../../shared/types/pagination'
 import { mensajeError } from '../../../shared/api/errores'
+import { importarDescuentos } from '../importaciones'
 import { fechaISO, hoyISO } from '../../../shared/utils/fechas'
 
 const hoy = hoyISO()
@@ -188,6 +192,23 @@ export default function DescuentoList() {
       <PageHeader
         titulo="Descuentos"
         subtitulo="Gestión de descuentos por porcentaje o monto para productos y categorías"
+        accionExtra={(<>
+          <BotonImportarExcel {...importarDescuentos} onCargado={() => void cargar()} />
+          <BotonExcel
+            nombre="Descuentos"
+            filas={(p) => getDescuentos({ ...p })}
+            columnas={[
+              { titulo: 'Tipo', valor: (x) => labelTipo(x.tipoValor) },
+              { titulo: 'Valor', valor: (x) => x.valor },
+              { titulo: 'Desde', valor: (x) => x.fechaDesde, tipo: 'fecha' },
+              { titulo: 'Hasta', valor: (x) => x.fechaHasta, tipo: 'fecha' },
+              { titulo: 'Aplica a', valor: (x) => labelAplica(x.aplicarA) },
+              { titulo: 'Veces usado', valor: (x) => x.vecesUsado },
+              { titulo: 'Límite de uso', valor: (x) => x.limiteUso },
+              { titulo: 'Estado', valor: (x) => textoActivo(x.activo) },
+            ]}
+          />
+        </>)}
         labelBoton="Nuevo descuento"
         onAgregar={abrirNuevo}
       />

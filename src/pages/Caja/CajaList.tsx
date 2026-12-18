@@ -8,6 +8,7 @@ import LockOpenOutlinedIcon from '@mui/icons-material/LockOpenOutlined'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 
 import PageHeader from '../../shared/components/PageHeader'
+import BotonExcel from '../../shared/components/BotonExcel'
 import BuscadorTabla from '../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../shared/components/ListSkeleton'
 import PaginacionTabla from '../../shared/components/PaginacionTabla'
@@ -126,6 +127,23 @@ export default function CajaList() {
       <PageHeader
         titulo="Caja"
         subtitulo="Control de apertura y cierre de cajas"
+        accionExtra={(
+          <BotonExcel
+            nombre="Caja"
+            filas={(p) => getCajas({ ...p, busqueda })}
+            columnas={[
+              { titulo: 'N° caja', valor: (x) => x.idCaja },
+              { titulo: 'Cajero', valor: (x) => x.idEmpleado ? nombreEmpleado(x.idEmpleado) : `Usuario ${x.idUsuario}` },
+              { titulo: 'Apertura', valor: (x) => x.fechaApertura, tipo: 'fechaHora' },
+              { titulo: 'Cierre', valor: (x) => x.fechaCierre, tipo: 'fechaHora' },
+              { titulo: 'Monto inicial', valor: (x) => x.montoInicial, tipo: 'dinero' },
+              { titulo: 'Monto según sistema', valor: (x) => x.montoSistema, tipo: 'dinero' },
+              { titulo: 'Monto contado', valor: (x) => x.montoContado, tipo: 'dinero' },
+              { titulo: 'Diferencia', valor: (x) => x.diferencia, tipo: 'dinero' },
+              { titulo: 'Estado', valor: (x) => x.estado },
+            ]}
+          />
+        )}
         labelBoton="Abrir caja"
         onAgregar={handleAbrir}
       />

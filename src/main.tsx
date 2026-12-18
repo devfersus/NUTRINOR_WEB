@@ -1,10 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { ThemeProvider, CssBaseline } from '@mui/material'
 
 import { theme } from './shared/theme/theme'
 import ErrorBoundary from './shared/ErrorBoundary'
+import { puedeVer, rutaInicial } from './shared/utils/permisos'
 
 import LoginPage from './pages/Auth/LoginPage'
 import NutrinorLayout from './pages/main/NutrinorLayout'
@@ -55,13 +56,24 @@ import MovimientoFinancieroList from './pages/Bancos/Movimientos/MovimientoFinan
 import LoteList from './pages/Produccion/Lotes/LoteList'
 import FormulaList from './pages/Produccion/Formulas/FormulaList'
 
+// Reportes
+import ReportesPage from './pages/Reportes/ReportesPage'
+
 // Inventario — Bonificaciones
 import BonificacionList from './pages/Inventario/Bonificaciones/BonificacionList'
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation()
   const token = localStorage.getItem('token')
   if (!token) return <Navigate to="/login" replace />
+  // La raíz ya redirige; el resto vuelve al inicio si el perfil no tiene esa pantalla
+  if (pathname !== '/' && !puedeVer(pathname)) return <Navigate to="/" replace />
   return <>{children}</>
+}
+
+/** Primera pantalla según el perfil (se calcula al entrar, no al cargar la app). */
+function Inicio() {
+  return <Navigate to={rutaInicial()} replace />
 }
 
 function App() {
@@ -86,7 +98,7 @@ function App() {
           }
         >
           {/* Redirect raíz */}
-          <Route index element={<Navigate to="/contactos/clientes" replace />} />
+          <Route index element={<Inicio />} />
 
           {/* ─── CONTACTOS ─── */}
           <Route path="contactos/clientes" element={<ClienteList />} />
@@ -134,6 +146,9 @@ function App() {
           {/* ─── PRODUCCIÓN ─── */}
           <Route path="produccion/lotes" element={<LoteList />} />
           <Route path="produccion/formulas" element={<FormulaList />} />
+
+          {/* ─── REPORTES ─── */}
+          <Route path="reportes" element={<ReportesPage />} />
         </Route>
 
         {/* Fallback */}

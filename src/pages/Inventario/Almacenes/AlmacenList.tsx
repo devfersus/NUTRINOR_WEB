@@ -8,12 +8,17 @@ import {
 import EditIcon from '@mui/icons-material/Edit'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
+import BotonImportarExcel from '../../../shared/components/BotonImportarExcel'
+import { textoActivo } from '../../../shared/utils/excel'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import EstadoChip from '../../../shared/components/EstadoChip'
 
 import { getAlmacenes, registrarAlmacen, actualizarAlmacen } from '../api/inventarioApi'
 import type { AlmacenDTO } from '../interface/IInventario'
 import { mensajeError } from '../../../shared/api/errores'
+import { invalidarNombres } from '../../../shared/hooks/useNombres'
+import { importarAlmacenes } from '../importaciones'
 
 interface FormState {
   nombre: string
@@ -90,6 +95,18 @@ export default function AlmacenList() {
       <PageHeader
         titulo="Almacenes"
         subtitulo="Gestión de almacenes y ubicaciones de inventario"
+        accionExtra={(<>
+          <BotonImportarExcel {...importarAlmacenes} onCargado={() => { invalidarNombres('almacenes'); void cargar() }} />
+          <BotonExcel
+            nombre="Almacenes"
+            filas={items}
+            columnas={[
+              { titulo: 'Nombre', valor: (x) => x.nombre },
+              { titulo: 'Ubicación', valor: (x) => x.ubicacion },
+              { titulo: 'Estado', valor: (x) => textoActivo(x.activo) },
+            ]}
+          />
+        </>)}
         labelBoton="Nuevo almacén"
         onAgregar={abrirNuevo}
       />

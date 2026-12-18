@@ -8,6 +8,7 @@ import {
 import DeleteIcon from '@mui/icons-material/Delete'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import PaginacionTabla from '../../../shared/components/PaginacionTabla'
@@ -91,6 +92,20 @@ export default function ProformaList() {
       <PageHeader
         titulo="Proformas"
         subtitulo="Cotizaciones y presupuestos a clientes"
+        accionExtra={(
+          <BotonExcel
+            nombre="Proformas"
+            filas={(p) => getProformas({ ...p, busqueda, ...(estadoFiltro ? { estado: estadoFiltro } : {}) })}
+            columnas={[
+              { titulo: 'N° proforma', valor: (x) => x.numeroProforma },
+              { titulo: 'Fecha emisión', valor: (x) => x.fechaEmision, tipo: 'fecha' },
+              { titulo: 'Vence', valor: (x) => x.fechaExpiracion, tipo: 'fecha' },
+              { titulo: 'Cliente', valor: (x) => nombreCliente(x.idCliente) },
+              { titulo: 'Total', valor: (x) => x.total, tipo: 'dinero' },
+              { titulo: 'Estado', valor: (x) => x.estado },
+            ]}
+          />
+        )}
         labelBoton="Nueva proforma"
         onAgregar={() => navigate('/ventas/proformas/nueva')}
       />

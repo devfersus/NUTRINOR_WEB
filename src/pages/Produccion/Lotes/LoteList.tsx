@@ -10,6 +10,7 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import PaginacionTabla from '../../../shared/components/PaginacionTabla'
@@ -183,6 +184,22 @@ export default function LoteList() {
       <PageHeader
         titulo="Lotes de Producción"
         subtitulo="Seguimiento y control de lotes de producción"
+        accionExtra={(
+          <BotonExcel
+            nombre="Lotes de producción"
+            filas={(p) => getLotes({ ...p, busqueda })}
+            columnas={[
+              { titulo: 'N° lote', valor: (x) => x.numeroLote },
+              { titulo: 'Producto', valor: (x) => nombreProducto(x.idProducto) },
+              { titulo: 'Fecha inicio', valor: (x) => x.fechaInicio, tipo: 'fecha' },
+              { titulo: 'Fecha fin', valor: (x) => x.fechaFin, tipo: 'fecha' },
+              { titulo: 'Cant. planificada', valor: (x) => x.cantidadPlanificada },
+              { titulo: 'Cant. producida', valor: (x) => x.cantidadProducida },
+              { titulo: 'Costo total', valor: (x) => x.costoTotal, tipo: 'dinero' },
+              { titulo: 'Estado', valor: (x) => x.estado },
+            ]}
+          />
+        )}
         labelBoton="Nuevo lote"
         onAgregar={abrirNuevo}
       />

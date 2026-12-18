@@ -10,6 +10,8 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
+import BotonImportarExcel from '../../../shared/components/BotonImportarExcel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import PaginacionTabla from '../../../shared/components/PaginacionTabla'
@@ -26,6 +28,7 @@ import type { RespuestaPaginada } from '../../../shared/types/pagination'
 import { mensajeError } from '../../../shared/api/errores'
 import { parseFecha } from '../../../shared/utils/fechas'
 import { useNombres } from '../../../shared/hooks/useNombres'
+import { importarConteos } from '../importaciones'
 
 const estadoColor: Record<string, 'default' | 'warning' | 'success' | 'info'> = {
   ABIERTA: 'warning',
@@ -156,6 +159,19 @@ export default function TomaInventarioList() {
       <PageHeader
         titulo="Toma de Inventario"
         subtitulo="Control y ajuste de stock físico por almacén"
+        accionExtra={(
+          <BotonExcel
+            nombre="Tomas de inventario"
+            filas={(p) => getTomasInventario({ ...p, busqueda })}
+            columnas={[
+              { titulo: 'ID', valor: (x) => x.id },
+              { titulo: 'Almacén', valor: (x) => getNombreAlmacen(x.idAlmacen) },
+              { titulo: 'Fecha inicio', valor: (x) => x.fechaInicio, tipo: 'fechaHora' },
+              { titulo: 'Fecha cierre', valor: (x) => x.fechaFin, tipo: 'fechaHora' },
+              { titulo: 'Estado', valor: (x) => x.estado },
+            ]}
+          />
+        )}
       />
 
       {error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>{error}</Alert>}
@@ -169,6 +185,7 @@ export default function TomaInventarioList() {
               onBuscar={(t) => { setBusqueda(t); setPagina(1) }}
             />
           </Box>
+          <BotonImportarExcel {...importarConteos} onCargado={() => { void cargar() }} />
           <Button
             variant="contained"
             startIcon={<AddIcon />}

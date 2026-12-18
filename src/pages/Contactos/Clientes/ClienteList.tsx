@@ -8,6 +8,8 @@ import DeleteIcon from '@mui/icons-material/Delete'
 import RestoreIcon from '@mui/icons-material/RestoreFromTrash'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
+import { textoActivo } from '../../../shared/utils/excel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import EstadoChip from '../../../shared/components/EstadoChip'
@@ -78,6 +80,20 @@ export default function ClienteList() {
       <PageHeader
         titulo="Clientes"
         subtitulo="Gestión de clientes registrados en el sistema"
+        accionExtra={(
+          <BotonExcel
+            nombre="Clientes"
+            filas={(p) => getClientes({ ...p, busqueda })}
+            columnas={[
+              { titulo: 'Nombre completo', valor: (x) => x.nombreCompleto },
+              { titulo: 'Documento', valor: (x) => x.numeroDocumento },
+              { titulo: 'Tipo', valor: (x) => (x.tipoCliente === '1' ? 'Jurídico' : 'Natural') },
+              { titulo: 'Teléfono', valor: (x) => x.telefono },
+              { titulo: 'Correo', valor: (x) => x.correo },
+              { titulo: 'Estado', valor: (x) => textoActivo(x.activo) },
+            ]}
+          />
+        )}
         labelBoton="Nuevo cliente"
         onAgregar={() => { setEditId(null); setFormOpen(true) }}
       />

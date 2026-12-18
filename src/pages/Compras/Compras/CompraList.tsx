@@ -9,6 +9,7 @@ import VerifiedOutlinedIcon from '@mui/icons-material/VerifiedOutlined'
 import DeleteIcon from '@mui/icons-material/Delete'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
 import BuscadorTabla from '../../../shared/components/BuscadorTabla'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import PaginacionTabla from '../../../shared/components/PaginacionTabla'
@@ -106,6 +107,22 @@ export default function CompraList() {
       <PageHeader
         titulo="Compras"
         subtitulo="Registro de compras a proveedores"
+        accionExtra={(
+          <BotonExcel
+            nombre="Compras"
+            filas={(p) => getCompras({ ...p, busqueda, ...(estadoFiltro ? { estado: estadoFiltro } : {}) })}
+            columnas={[
+              { titulo: 'N° documento', valor: (x) => x.numeroDocumento },
+              { titulo: 'Fecha', valor: (x) => x.fechaCompra, tipo: 'fecha' },
+              { titulo: 'Proveedor', valor: (x) => nombreProveedor(x.idProveedor) },
+              { titulo: 'Tipo', valor: (x) => x.tipoCompra },
+              { titulo: 'Total', valor: (x) => x.total, tipo: 'dinero' },
+              { titulo: 'Pagado', valor: (x) => x.montoPagado, tipo: 'dinero' },
+              { titulo: 'Saldo', valor: (x) => x.saldoPendiente, tipo: 'dinero' },
+              { titulo: 'Estado', valor: (x) => x.estado },
+            ]}
+          />
+        )}
         labelBoton="Nueva compra"
         onAgregar={() => navigate('/compras/nueva')}
       />

@@ -12,6 +12,8 @@ import ToggleOnIcon from '@mui/icons-material/ToggleOn'
 import ToggleOffIcon from '@mui/icons-material/ToggleOff'
 
 import PageHeader from '../../../shared/components/PageHeader'
+import BotonExcel from '../../../shared/components/BotonExcel'
+import { textoActivo } from '../../../shared/utils/excel'
 import ListSkeleton from '../../../shared/components/ListSkeleton'
 import EstadoChip from '../../../shared/components/EstadoChip'
 import PaginacionTabla from '../../../shared/components/PaginacionTabla'
@@ -206,6 +208,19 @@ export default function FormulaList() {
       <PageHeader
         titulo="Fórmulas de Alimento Balanceado"
         subtitulo="Recetas predefinidas para lotes de producción"
+        accionExtra={(
+          <BotonExcel
+            nombre="Fórmulas"
+            filas={(p) => getFormulas({ ...p, busqueda })}
+            columnas={[
+              { titulo: 'Nombre', valor: (x) => x.nombre },
+              { titulo: 'Descripción', valor: (x) => x.descripcion },
+              { titulo: 'Insumos', valor: (x) => x.totalInsumos },
+              { titulo: 'Estado', valor: (x) => textoActivo(x.activo) },
+              { titulo: 'Fecha registro', valor: (x) => x.fechaRegistro, tipo: 'fecha' },
+            ]}
+          />
+        )}
         labelBoton="Nueva fórmula"
         onAgregar={abrirNuevo}
       />
