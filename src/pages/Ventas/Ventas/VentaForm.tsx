@@ -18,6 +18,7 @@ import { getClientesActivos, getEmpleadosActivos } from '../../Contactos/api/con
 import type { ClienteListadoDTO, EmpleadoListadoDTO } from '../../Contactos/interface/IContacto'
 import { getAlmacenes, getProductosActivos, getUnidadesMedida } from '../../Inventario/api/inventarioApi'
 import type { AlmacenDTO, ProductoListadoDTO, UnidadMedidaDTO } from '../../Inventario/interface/IInventario'
+import { almacenHabitual } from '../../../shared/utils/almacenHabitual'
 import { mensajeError } from '../../../shared/api/errores'
 import { fechaISO, hoyISO } from '../../../shared/utils/fechas'
 
@@ -130,12 +131,14 @@ export default function VentaForm() {
     setIdSerie(primera?.id ?? 0)
   }, [seriesFiltradas])
 
-  // Cuando cambia el almacén principal, actualiza almacén de líneas sin producto
-  useEffect(() => {
-    if (idAlmacen) {
-      setLineas((prev) => prev.map((l) => l.idProducto == null ? { ...l, idAlmacen } : l))
-    }
-  }, [idAlmacen])
+  // Las líneas cuyo producto tiene almacén habitual, o que se cambiaron a mano, conservan el suyo
+  function cambiarAlmacen(nuevo: number) {
+    setLineas((prev) => prev.map((l) => {
+      const habitual = almacenHabitual(productos.find((p) => p.id === l.idProducto), almacenes)
+      return l.idAlmacen === idAlmacen && !habitual ? { ...l, idAlmacen: nuevo } : l
+    }))
+    setIdAlmacen(nuevo)
+  }
 
   // Cálculos de totales
   const totales = useMemo(() => {
@@ -183,7 +186,7 @@ export default function VentaForm() {
 
   function seleccionarProducto(key: number, producto: ProductoListadoDTO | null) {
     if (!producto) {
-      actualizarLinea(key, { idProducto: null, productoLabel: '', precioUnitario: 0, idUnidadMedida: 0 })
+      actualizarLinea(key, { idProducto: null, productoLabel: '', precioUnitario: 0, idUnidadMedida: 0, idAlmacen })
       return
     }
     actualizarLinea(key, {
@@ -191,6 +194,7 @@ export default function VentaForm() {
       productoLabel: producto.descripcion,
       precioUnitario: producto.precioVenta,
       idUnidadMedida: producto.idUnidadMedida,
+      idAlmacen: almacenHabitual(producto, almacenes) ?? idAlmacen,
       idAfectacionIgv: 1, // IGV 18% por defecto
     })
   }
@@ -336,7 +340,7 @@ export default function VentaForm() {
             <TextField
               select label="Almacén *" fullWidth size="small"
               value={idAlmacen}
-              onChange={(e) => setIdAlmacen(Number(e.target.value))}
+              onChange={(e) => cambiarAlmacen(Number(e.target.value))}
             >
               {almacenes.map((a) => (
                 <MenuItem key={a.id} value={a.id}>{a.nombre}</MenuItem>
@@ -413,6 +417,7 @@ export default function VentaForm() {
             <TableHead>
               <TableRow>
                 <TableCell sx={{ minWidth: 220 }}>Producto</TableCell>
+                <TableCell sx={{ minWidth: 160 }}>Almacén</TableCell>
                 <TableCell sx={{ minWidth: 130 }}>Unidad medida</TableCell>
                 <TableCell sx={{ minWidth: 130 }}>Afectación IGV</TableCell>
                 <TableCell sx={{ minWidth: 90 }}>Cantidad</TableCell>
@@ -425,7 +430,7 @@ export default function VentaForm() {
             <TableBody>
               {lineas.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={8} align="center" sx={{ py: 3 }}>
+                  <TableCell colSpan={9} align="center" sx={{ py: 3 }}>
                     <Typography variant="body2" color="text.secondary">
                       Haz clic en "Agregar línea" para añadir productos
                     </Typography>
@@ -443,6 +448,18 @@ export default function VentaForm() {
                       onChange={(_, val) => seleccionarProducto(linea._key, val)}
                       renderInput={(params) => <TextField {...params} placeholder="Buscar producto..." />}
                     />
+                  </TableCell>
+                  <TableCell>
+                    <TextField
+                      select size="small" fullWidth
+                      value={linea.idAlmacen}
+                      onChange={(e) => actualizarLinea(linea._key, { idAlmacen: Number(e.target.value) })}
+                      inputProps={{ 'aria-label': 'Almacén del producto' }}
+                    >
+                      {almacenes.map((a) => (
+                        <MenuItem key={a.id} value={a.id}>{a.nombre}</MenuItem>
+                      ))}
+                    </TextField>
                   </TableCell>
                   <TableCell>
                     <TextField

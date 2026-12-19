@@ -15,6 +15,7 @@ import { getProveedoresActivos } from '../../Contactos/api/contactosApi'
 import type { ProveedorListadoDTO } from '../../Contactos/interface/IContacto'
 import { getAlmacenes, getProductosActivos, getUnidadesMedida } from '../../Inventario/api/inventarioApi'
 import type { AlmacenDTO, ProductoListadoDTO, UnidadMedidaDTO } from '../../Inventario/interface/IInventario'
+import { almacenHabitual } from '../../../shared/utils/almacenHabitual'
 import { mensajeError } from '../../../shared/api/errores'
 import { hoyISO } from '../../../shared/utils/fechas'
 
@@ -78,6 +79,7 @@ export default function CompraForm() {
   const [idTipoDocumento, setIdTipoDocumento] = useState<number>(0)
   const [numeroDocumento, setNumeroDocumento] = useState('')
   const [idAlmacen, setIdAlmacen] = useState<number>(0)
+  const [almacenElegido, setAlmacenElegido] = useState(false)
   const [fechaVencimiento, setFechaVencimiento] = useState('')
   const [observacion, setObservacion] = useState('')
 
@@ -154,6 +156,10 @@ export default function CompraForm() {
       precioUnitario: producto.precioCompra,
       idUnidadMedida: producto.idUnidadMedida,
     })
+    // La compra lleva un solo almacén: se propone el habitual del primer producto, si no se eligió otro a mano
+    const esPrimero = lineas.every((l) => l._key === key || l.idProducto == null)
+    const habitual = almacenHabitual(producto, almacenes)
+    if (esPrimero && habitual && !almacenElegido) setIdAlmacen(habitual)
   }
 
   async function handleGuardar() {
@@ -281,7 +287,7 @@ export default function CompraForm() {
             <TextField
               select label="Almacén *" fullWidth size="small"
               value={idAlmacen}
-              onChange={(e) => setIdAlmacen(Number(e.target.value))}
+              onChange={(e) => { setIdAlmacen(Number(e.target.value)); setAlmacenElegido(true) }}
             >
               {almacenes.map((a) => (
                 <MenuItem key={a.id} value={a.id}>{a.nombre}</MenuItem>

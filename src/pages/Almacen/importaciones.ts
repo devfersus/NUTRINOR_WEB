@@ -1,12 +1,8 @@
 /** Qué se puede cargar desde Excel en cada pantalla de Almacén. Se usa con BotonImportarExcel. */
 import type { ColumnaImportar } from '../../shared/components/BotonImportarExcel'
 import { crearHoja } from '../../shared/utils/excel'
-import { getAlmacenes } from '../Inventario/api/inventarioApi'
-import { hojaLista, hojaProductos, hojaUnidades } from '../Inventario/importaciones'
+import { hojaAlmacenes, hojaProductos, hojaUnidades } from '../Inventario/importaciones'
 import { getMotivos, getTiposOperacion, importarAlmacen } from './api/almacenApi'
-
-const hojaAlmacenes = async () =>
-  hojaLista('Almacenes válidos', 'Almacén', (await getAlmacenes()).map((a) => a.nombre))
 
 const TIPO_MOVIMIENTO = { E: 'Entrada', S: 'Salida', T: 'Traslado' }
 const ALMACENES_A_LLENAR = { E: 'Destino', S: 'Origen', T: 'Origen y destino' }

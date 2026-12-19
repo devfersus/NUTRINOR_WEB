@@ -18,6 +18,7 @@ import { getClientesActivos } from '../../Contactos/api/contactosApi'
 import type { ClienteListadoDTO } from '../../Contactos/interface/IContacto'
 import { getAlmacenes, getProductosActivos, getUnidadesMedida } from '../../Inventario/api/inventarioApi'
 import type { AlmacenDTO, ProductoListadoDTO, UnidadMedidaDTO } from '../../Inventario/interface/IInventario'
+import { almacenHabitual } from '../../../shared/utils/almacenHabitual'
 import { mensajeError } from '../../../shared/api/errores'
 import { hoyISO } from '../../../shared/utils/fechas'
 
@@ -112,11 +113,14 @@ export default function ProformaForm() {
     })()
   }, [])
 
-  useEffect(() => {
-    if (idAlmacen) {
-      setLineas((prev) => prev.map((l) => l.idProducto == null ? { ...l, idAlmacen } : l))
-    }
-  }, [idAlmacen])
+  // Las líneas cuyo producto tiene almacén habitual, o que se cambiaron a mano, conservan el suyo
+  function cambiarAlmacen(nuevo: number) {
+    setLineas((prev) => prev.map((l) => {
+      const habitual = almacenHabitual(productos.find((p) => p.id === l.idProducto), almacenes)
+      return l.idAlmacen === idAlmacen && !habitual ? { ...l, idAlmacen: nuevo } : l
+    }))
+    setIdAlmacen(nuevo)
+  }
 
   const totales = useMemo(() => {
     let subtotal = 0
@@ -151,13 +155,14 @@ export default function ProformaForm() {
 
   function seleccionarProducto(key: number, producto: ProductoListadoDTO | null) {
     if (!producto) {
-      actualizarLinea(key, { idProducto: null, precioUnitario: 0, idUnidadMedida: 0 })
+      actualizarLinea(key, { idProducto: null, precioUnitario: 0, idUnidadMedida: 0, idAlmacen })
       return
     }
     actualizarLinea(key, {
       idProducto: producto.id,
       precioUnitario: producto.precioVenta,
       idUnidadMedida: producto.idUnidadMedida,
+      idAlmacen: almacenHabitual(producto, almacenes) ?? idAlmacen,
       idAfectacionIgv: 1,
     })
   }
@@ -272,7 +277,7 @@ export default function ProformaForm() {
             <TextField
               select label="Almacén *" fullWidth size="small"
               value={idAlmacen}
-              onChange={(e) => setIdAlmacen(Number(e.target.value))}
+              onChange={(e) => cambiarAlmacen(Number(e.target.value))}
             >
               {almacenes.map((a) => (
                 <MenuItem key={a.id} value={a.id}>{a.nombre}</MenuItem>
@@ -321,6 +326,7 @@ export default function ProformaForm() {
             <TableHead>
               <TableRow>
                 <TableCell sx={{ minWidth: 220 }}>Producto</TableCell>
+                <TableCell sx={{ minWidth: 160 }}>Almacén</TableCell>
                 <TableCell sx={{ minWidth: 130 }}>Unidad medida</TableCell>
                 <TableCell sx={{ minWidth: 130 }}>Afectación IGV</TableCell>
                 <TableCell sx={{ minWidth: 90 }}>Cantidad</TableCell>
@@ -333,7 +339,7 @@ export default function ProformaForm() {
             <TableBody>
               {lineas.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={8} align="center" sx={{ py: 3 }}>
+                  <TableCell colSpan={9} align="center" sx={{ py: 3 }}>
                     <Typography variant="body2" color="text.secondary">
                       Haz clic en "Agregar línea" para añadir productos
                     </Typography>
@@ -351,6 +357,18 @@ export default function ProformaForm() {
                       onChange={(_, val) => seleccionarProducto(linea._key, val)}
                       renderInput={(params) => <TextField {...params} placeholder="Buscar producto..." />}
                     />
+                  </TableCell>
+                  <TableCell>
+                    <TextField
+                      select size="small" fullWidth
+                      value={linea.idAlmacen}
+                      onChange={(e) => actualizarLinea(linea._key, { idAlmacen: Number(e.target.value) })}
+                      inputProps={{ 'aria-label': 'Almacén del producto' }}
+                    >
+                      {almacenes.map((a) => (
+                        <MenuItem key={a.id} value={a.id}>{a.nombre}</MenuItem>
+                      ))}
+                    </TextField>
                   </TableCell>
                   <TableCell>
                     <TextField

@@ -26,6 +26,7 @@ import {
 import type { FormulaBalanceadoListadoDTO, RegistrarFormulaInsumoDTO } from '../api/produccionApi'
 import { getProductosActivos, getAlmacenes, getUnidadesMedida } from '../../Inventario/api/inventarioApi'
 import type { ProductoListadoDTO, AlmacenDTO, UnidadMedidaDTO } from '../../Inventario/interface/IInventario'
+import { almacenHabitual } from '../../../shared/utils/almacenHabitual'
 import type { RespuestaPaginada } from '../../../shared/types/pagination'
 import { mensajeError } from '../../../shared/api/errores'
 import { parseFecha } from '../../../shared/utils/fechas'
@@ -386,7 +387,12 @@ export default function FormulaList() {
                         fullWidth
                         size="small"
                         value={ins.idProducto || ''}
-                        onChange={(e) => setInsumo(ins._key, 'idProducto', Number(e.target.value))}
+                        onChange={(e) => {
+                          const idProducto = Number(e.target.value)
+                          setInsumo(ins._key, 'idProducto', idProducto)
+                          const habitual = almacenHabitual(productos.find((p) => p.id === idProducto), almacenes)
+                          if (habitual) setInsumo(ins._key, 'idAlmacen', habitual)
+                        }}
                         disabled={cargandoCatalogos}
                       >
                         {productos.map((p) => (

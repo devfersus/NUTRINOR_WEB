@@ -2,7 +2,7 @@
 import type { ColumnaImportar } from '../../shared/components/BotonImportarExcel'
 import { crearHoja } from '../../shared/utils/excel'
 import {
-  getCategorias, getProductosActivos, getUnidadesMedida, getUnidadesSunat, importarInventario,
+  getAlmacenes, getCategorias, getProductosActivos, getUnidadesMedida, getUnidadesSunat, importarInventario,
 } from './api/inventarioApi'
 
 export const hojaLista = (nombre: string, titulo: string, valores: string[]) =>
@@ -13,6 +13,9 @@ export const hojaUnidades = async () =>
 
 const hojaCategorias = async () =>
   hojaLista('Categorías válidas', 'Categoría', (await getCategorias()).map((c) => c.descripcion))
+
+export const hojaAlmacenes = async () =>
+  hojaLista('Almacenes válidos', 'Almacén', (await getAlmacenes()).map((a) => a.nombre))
 
 export const hojaProductos = async () => crearHoja('Productos válidos', [
   { titulo: 'Código interno', valor: (p) => p.codigoInterno },
@@ -40,8 +43,9 @@ export const importarProductos = {
     { campo: 'precioVenta', titulo: 'Precio venta', obligatoria: true, alias: ['precio de venta'] },
     { campo: 'precioCompra', titulo: 'Precio compra', alias: ['precio de compra'] },
     { campo: 'stockMinimo', titulo: 'Stock mínimo' },
+    { campo: 'almacen', titulo: 'Almacén', alias: ['almacen habitual'] },
   ],
-  ayudas: () => Promise.all([hojaUnidades(), hojaCategorias()]),
+  ayudas: () => Promise.all([hojaUnidades(), hojaCategorias(), hojaAlmacenes()]),
   importar: importarInventario('/productos'),
 }
 

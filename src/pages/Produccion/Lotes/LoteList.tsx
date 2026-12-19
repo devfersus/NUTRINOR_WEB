@@ -21,6 +21,7 @@ import {
 import type { LoteProduccionListadoDTO, FormulaBalanceadoListadoDTO } from '../api/produccionApi'
 import { getProductosActivos, getAlmacenes } from '../../Inventario/api/inventarioApi'
 import type { ProductoListadoDTO, AlmacenDTO } from '../../Inventario/interface/IInventario'
+import { almacenHabitual } from '../../../shared/utils/almacenHabitual'
 import type { RespuestaPaginada } from '../../../shared/types/pagination'
 import { mensajeError } from '../../../shared/api/errores'
 import { hoyISO, parseFecha } from '../../../shared/utils/fechas'
@@ -323,7 +324,11 @@ export default function LoteList() {
                 label="Producto a producir *"
                 fullWidth
                 value={form.idProducto}
-                onChange={(e) => set('idProducto', e.target.value)}
+                onChange={(e) => {
+                  set('idProducto', e.target.value)
+                  const habitual = almacenHabitual(productos.find((p) => p.id === Number(e.target.value)), almacenes)
+                  if (habitual) set('idAlmacen', String(habitual))
+                }}
                 disabled={cargandoCatalogos}
               >
                 {productos.map((p) => (

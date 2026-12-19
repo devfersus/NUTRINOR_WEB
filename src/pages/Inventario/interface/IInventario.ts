@@ -10,6 +10,8 @@ export interface ProductoListadoDTO {
   precioCompra: number
   costoPromedio: number
   activo: boolean
+  /** Almacén habitual: solo se propone, el producto puede tener stock en otros */
+  idAlmacen: number | null
 }
 
 export interface ProductoDetalleDTO {
@@ -30,6 +32,7 @@ export interface ProductoDetalleDTO {
   afectoIcbper: boolean
   activo: boolean
   fechaRegistro: string
+  idAlmacen: number | null
 }
 
 export interface RegistrarProductoDTO {
@@ -45,6 +48,7 @@ export interface RegistrarProductoDTO {
   stockMinimo: number
   idTipoImpuestoVenta: number
   afectoIcbper: boolean
+  idAlmacen?: number
 }
 
 export interface KardexListadoDTO {

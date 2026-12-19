@@ -21,13 +21,13 @@ import ConfirmarEliminar from '../../../shared/components/ConfirmarEliminar'
 
 import {
   getProductos, getProductoDetalle, registrarProducto, actualizarProducto,
-  eliminarProducto, getCategorias, getUnidadesMedida, restaurarProducto,
+  eliminarProducto, getCategorias, getUnidadesMedida, getAlmacenes, restaurarProducto,
 } from '../api/inventarioApi'
-import type { ProductoListadoDTO, RegistrarProductoDTO, CategoriaDTO, UnidadMedidaDTO } from '../interface/IInventario'
+import type { ProductoListadoDTO, RegistrarProductoDTO, CategoriaDTO, UnidadMedidaDTO, AlmacenDTO } from '../interface/IInventario'
 import type { RespuestaPaginada } from '../../../shared/types/pagination'
 import { importarProductos } from '../importaciones'
 import { mensajeError } from '../../../shared/api/errores'
-import { invalidarNombres } from '../../../shared/hooks/useNombres'
+import { invalidarNombres, useNombres } from '../../../shared/hooks/useNombres'
 
 const INICIAL: RegistrarProductoDTO = {
   descripcion: '',
@@ -57,6 +57,8 @@ export default function ProductoList() {
   const [form, setForm] = useState<RegistrarProductoDTO>(INICIAL)
   const [categorias, setCategorias] = useState<CategoriaDTO[]>([])
   const [unidades, setUnidades] = useState<UnidadMedidaDTO[]>([])
+  const [almacenes, setAlmacenes] = useState<AlmacenDTO[]>([])
+  const nombreAlmacen = useNombres('almacenes')
   const [guardando, setGuardando] = useState(false)
   const [eliminarId, setEliminarId] = useState<number | null>(null)
   const [eliminando, setEliminando] = useState(false)
@@ -95,6 +97,7 @@ export default function ProductoList() {
         stockMinimo: 0,
         idTipoImpuestoVenta: 1,
         afectoIcbper: false,
+        idAlmacen: rowData.idAlmacen ?? undefined,
       })
     } else {
       setForm(INICIAL)
@@ -106,10 +109,11 @@ export default function ProductoList() {
 
     if (!categorias.length) {
       tareas.push(
-        Promise.all([getCategorias(), getUnidadesMedida()])
-          .then(([cats, ums]) => {
+        Promise.all([getCategorias(), getUnidadesMedida(), getAlmacenes(true)])
+          .then(([cats, ums, alms]) => {
             setCategorias(cats)
             setUnidades(ums)
+            setAlmacenes(alms)
           })
           .catch(() => {
             setError('No se pudieron cargar los catálogos.')
@@ -134,6 +138,7 @@ export default function ProductoList() {
               stockMinimo: d.stockMinimo,
               idTipoImpuestoVenta: d.idTipoImpuestoVenta,
               afectoIcbper: d.afectoIcbper,
+              idAlmacen: d.idAlmacen ?? undefined,
             })
           })
           .catch(() => {
@@ -209,6 +214,7 @@ export default function ProductoList() {
               { titulo: 'Código interno', valor: (x) => x.codigoInterno },
               { titulo: 'Código de barras', valor: (x) => x.codigoBarra },
               { titulo: 'Descripción', valor: (x) => x.descripcion },
+              { titulo: 'Almacén', valor: (x) => x.idAlmacen && nombreAlmacen(x.idAlmacen) },
               { titulo: 'Precio venta', valor: (x) => x.precioVenta, tipo: 'dinero' },
               { titulo: 'Precio compra', valor: (x) => x.precioCompra, tipo: 'dinero' },
               { titulo: 'Costo promedio', valor: (x) => x.costoPromedio, tipo: 'dinero' },
@@ -235,17 +241,18 @@ export default function ProductoList() {
               <TableRow>
                 <TableCell>Código</TableCell>
                 <TableCell>Descripción</TableCell>
+                <TableCell>Almacén</TableCell>
                 <TableCell align="right">Precio venta</TableCell>
                 <TableCell align="right">Precio compra</TableCell>
                 <TableCell>Estado</TableCell>
                 <TableCell align="center">Acciones</TableCell>
               </TableRow>
             </TableHead>
-            {cargando ? <ListSkeleton rows={8} cols={6} /> : (
+            {cargando ? <ListSkeleton rows={8} cols={7} /> : (
               <TableBody>
                 {data?.items.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
+                    <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
                       <Typography color="text.secondary">No se encontraron productos.</Typography>
                     </TableCell>
                   </TableRow>
@@ -258,6 +265,7 @@ export default function ProductoList() {
                       </Typography>
                     </TableCell>
                     <TableCell><Typography variant="body2" fontWeight={500}>{prod.descripcion}</Typography></TableCell>
+                    <TableCell><Typography variant="body2">{nombreAlmacen(prod.idAlmacen)}</Typography></TableCell>
                     <TableCell align="right">
                       <Typography variant="body2" fontWeight={500}>{formatMoney(prod.precioVenta)}</Typography>
                     </TableCell>
@@ -330,6 +338,16 @@ export default function ProductoList() {
                 onChange={(e) => set('idUnidadMedida', Number(e.target.value))}>
                 {unidades.map((u) => (
                   <MenuItem key={u.id} value={u.id}>{u.nombre} ({u.abreviatura})</MenuItem>
+                ))}
+              </TextField>
+            </Grid>
+            <Grid item xs={12}>
+              <TextField select label="Almacén" fullWidth value={almacenes.length ? form.idAlmacen ?? '' : ''}
+                onChange={(e) => set('idAlmacen', Number(e.target.value) || undefined)}
+                helperText="Sale ya elegido al vender, comprar o producir; se puede cambiar en cada operación.">
+                <MenuItem value="">Sin almacén</MenuItem>
+                {almacenes.filter((a) => a.activo || a.id === form.idAlmacen).map((a) => (
+                  <MenuItem key={a.id} value={a.id}>{a.nombre}{a.activo ? '' : ' (inactivo)'}</MenuItem>
                 ))}
               </TextField>
             </Grid>
