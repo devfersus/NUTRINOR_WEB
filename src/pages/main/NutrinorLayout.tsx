@@ -30,10 +30,14 @@ import ListAltOutlinedIcon from '@mui/icons-material/ListAltOutlined'
 import AccountBalanceWalletOutlinedIcon from '@mui/icons-material/AccountBalanceWalletOutlined'
 import LabelOutlinedIcon from '@mui/icons-material/LabelOutlined'
 import WorkOutlineIcon from '@mui/icons-material/WorkOutline'
+import HistoryIcon from '@mui/icons-material/History'
+import KeyIcon from '@mui/icons-material/Key'
+import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined'
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined'
 
 import { useNavigate, useLocation, Outlet } from 'react-router-dom'
 import { logoutAction } from '../Auth/api/authApi'
+import CambiarClaveDialog from '../Auth/CambiarClaveDialog'
 import { nombreSesion, puedeVer } from '../../shared/utils/permisos'
 
 const DRAWER_WIDTH = 260
@@ -135,6 +139,15 @@ const navItems: NavItem[] = [
     icon: <AssessmentOutlinedIcon />,
     children: [
       { id: 'reportes-ventas', label: 'Ventas y ganancias', icon: <AssessmentOutlinedIcon />, path: '/reportes' },
+      { id: 'actividad', label: 'Actividad de usuarios', icon: <HistoryIcon />, path: '/reportes/actividad' },
+    ],
+  },
+  {
+    id: 'seguridad',
+    label: 'Seguridad',
+    icon: <ManageAccountsOutlinedIcon />,
+    children: [
+      { id: 'usuarios', label: 'Usuarios', icon: <ManageAccountsOutlinedIcon />, path: '/usuarios' },
     ],
   },
 ]
@@ -232,6 +245,7 @@ export default function NutrinorLayout() {
   const navigate = useNavigate()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+  const [claveOpen, setClaveOpen] = useState(false)
 
   async function handleLogout() {
     try {
@@ -346,6 +360,13 @@ export default function NutrinorLayout() {
               anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
             >
               <MenuItem
+                onClick={() => { setAnchorEl(null); setClaveOpen(true) }}
+                sx={{ gap: 1, fontSize: 14 }}
+              >
+                <KeyIcon fontSize="small" />
+                Cambiar contraseña
+              </MenuItem>
+              <MenuItem
                 onClick={handleLogout}
                 sx={{ gap: 1, color: 'error.main', fontSize: 14 }}
               >
@@ -353,6 +374,7 @@ export default function NutrinorLayout() {
                 Cerrar sesión
               </MenuItem>
             </Menu>
+            {claveOpen && <CambiarClaveDialog onClose={() => setClaveOpen(false)} />}
           </Toolbar>
         </AppBar>
 

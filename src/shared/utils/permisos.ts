@@ -6,7 +6,7 @@
 /** Pantallas del perfil VENDEDOR: su caja, ventas y traslados entre almacenes. */
 const RUTAS_VENDEDOR = ['/ventas', '/ventas/nueva', '/caja', '/almacen/solicitudes-traslado']
 
-function datosToken(): { perfil?: string; name?: string } {
+function datosToken(): { perfil?: string; name?: string; nombre_usuario?: string } {
   const cuerpo = localStorage.getItem('token')?.split('.')[1]
   if (!cuerpo) return {}
   try {
@@ -23,6 +23,10 @@ export function esAdministrador() {
 
 export function nombreSesion() {
   return datosToken().name ?? ''
+}
+
+export function esUsuarioActual(nombreUsuario: string) {
+  return datosToken().nombre_usuario === nombreUsuario
 }
 
 export function puedeVer(ruta: string) {

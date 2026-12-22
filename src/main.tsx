@@ -58,6 +58,10 @@ import FormulaList from './pages/Produccion/Formulas/FormulaList'
 
 // Reportes
 import ReportesPage from './pages/Reportes/ReportesPage'
+import ActividadPage from './pages/Reportes/ActividadPage'
+
+// Usuarios
+import UsuarioList from './pages/Usuarios/UsuarioList'
 
 // Inventario — Bonificaciones
 import BonificacionList from './pages/Inventario/Bonificaciones/BonificacionList'
@@ -76,16 +80,19 @@ function Inicio() {
   return <Navigate to={rutaInicial()} replace />
 }
 
-function App() {
-  const token = localStorage.getItem('token')
+/** El token se lee al entrar a la ruta: si se leyera al cargar la app, cerrar sesión dejaba la pantalla en blanco. */
+function Ingreso() {
+  return localStorage.getItem('token') ? <Navigate to="/" replace /> : <LoginPage />
+}
 
+function App() {
   return (
     <BrowserRouter>
       <Routes>
         {/* Login */}
         <Route
           path="/login"
-          element={token ? <Navigate to="/" replace /> : <LoginPage />}
+          element={<Ingreso />}
         />
 
         {/* Layout protegido */}
@@ -149,6 +156,10 @@ function App() {
 
           {/* ─── REPORTES ─── */}
           <Route path="reportes" element={<ReportesPage />} />
+          <Route path="reportes/actividad" element={<ActividadPage />} />
+
+          {/* ─── USUARIOS ─── */}
+          <Route path="usuarios" element={<UsuarioList />} />
         </Route>
 
         {/* Fallback */}

@@ -77,3 +77,7 @@ export const cajaApi = createApi('/api/caja')
 export const bancosApi = createApi('/api/bancos')
 export const produccionApi = createApi('/api/produccion')
 export const reportesApi = createApi('/api/reportes')
+export const usuariosApi = createApi('/api/usuarios')
+export const actividadApi = createApi('/api/actividad')
+/** Datos de la propia cuenta: necesita sesión, a diferencia de authApi. */
+export const cuentaApi = createApi('/api/auth')

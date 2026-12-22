@@ -5,29 +5,45 @@ import {
 } from '@mui/material'
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline'
 import { useNavigate } from 'react-router-dom'
+import CampoClave from './CampoClave'
 import { loginAction } from './api/authApi'
 import { mensajeError } from '../../shared/api/errores'
 
 export default function LoginPage() {
   const navigate = useNavigate()
   const [nombreUsuario, setNombreUsuario] = useState('')
+  const [clave, setClave] = useState('')
+  // La contraseña es temporal: la persona elige la suya antes de entrar
+  const [pedirNueva, setPedirNueva] = useState(false)
+  const [claveNueva, setClaveNueva] = useState('')
+  const [repetida, setRepetida] = useState('')
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    if (!nombreUsuario.trim()) {
-      setError('Ingresa tu nombre de usuario.')
+    if (!nombreUsuario.trim() || !clave) {
+      setError('Ingresa tu usuario y tu contraseña.')
+      return
+    }
+    if (pedirNueva && claveNueva !== repetida) {
+      setError('Las contraseñas nuevas no coinciden.')
       return
     }
     setCargando(true)
     setError(null)
     try {
-      const { token } = await loginAction({ nombreUsuario: nombreUsuario.trim() })
+      const { token } = await loginAction({
+        nombreUsuario: nombreUsuario.trim(), clave, claveNueva: pedirNueva ? claveNueva : undefined,
+      })
+      if (!token) {
+        setPedirNueva(true)
+        return
+      }
       localStorage.setItem('token', token)
       navigate('/', { replace: true })
     } catch (e) {
-      setError(mensajeError(e, 'Usuario no encontrado o no tiene acceso al sistema.'))
+      setError(mensajeError(e, 'No se pudo iniciar sesión.'))
     } finally {
       setCargando(false)
     }
@@ -70,7 +86,7 @@ export default function LoginPage() {
               </Typography>
             </Box>
             <Typography variant="body2" color="text.secondary">
-              Inicia sesión para continuar
+              {pedirNueva ? 'Tu contraseña es temporal: elige la tuya para entrar' : 'Inicia sesión para continuar'}
             </Typography>
           </Box>
 
@@ -88,6 +104,7 @@ export default function LoginPage() {
               onChange={(e) => setNombreUsuario(e.target.value)}
               autoComplete="username"
               autoFocus
+              disabled={pedirNueva}
               fullWidth
               InputProps={{
                 startAdornment: (
@@ -98,6 +115,18 @@ export default function LoginPage() {
               }}
             />
 
+            {!pedirNueva ? (
+              <CampoClave label="Contraseña" value={clave} onChange={setClave} autoComplete="current-password" />
+            ) : (
+              <>
+                <CampoClave
+                  label="Contraseña nueva" value={claveNueva} onChange={setClaveNueva}
+                  autoComplete="new-password" autoFocus helperText="Mínimo 8 caracteres"
+                />
+                <CampoClave label="Repite la contraseña nueva" value={repetida} onChange={setRepetida} autoComplete="new-password" />
+              </>
+            )}
+
             <Button
               type="submit"
               variant="contained"
@@ -106,7 +135,7 @@ export default function LoginPage() {
               disabled={cargando}
               sx={{ mt: 1, minHeight: 48 }}
             >
-              {cargando ? <CircularProgress size={22} color="inherit" /> : 'Ingresar'}
+              {cargando ? <CircularProgress size={22} color="inherit" /> : pedirNueva ? 'Guardar e ingresar' : 'Ingresar'}
             </Button>
           </Box>
         </CardContent>
